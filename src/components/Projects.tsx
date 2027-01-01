@@ -27,6 +27,17 @@ const projects: Project[] = [
 ],
     url: 'https://brana.pro.et',
   },
+   {
+   title: "IT Service Desk",
+description:
+  "A multi-tenant ITSM portal that helps organizations manage support requests from intake through resolution. Requesters can submit and track tickets, while technicians coordinate service queues, client companies, users, and support groups. Role-based workspaces provide administrators and support teams with a clear view of the information and tools they need.",
+    images: [
+  '/projects/itsm1.jpg',
+  '/projects/itsm2.jpg',
+  '/projects/itsm3.jpg',
+  '/projects/itsm4.jpg',
+],
+  },
   {
     title: 'Reporting Dashboard',
      description: 'An interactive data management and visualization platform designed to simplify reporting and data analysis. Features CSV data uploads, dynamic charts and visualizations, and an automated weekly reporting system to help users monitor performance and gain insights from their data.',
@@ -54,17 +65,6 @@ const projects: Project[] = [
   '/projects/officelink3.jpg',
 ],
   },
-  
-//   {
-//     title: 'Weather Forecast App',
-//     description: 'Beautiful weather app with location-based forecasts, interactive maps, and weather alerts.',
-//     tags: ['React', 'OpenWeather API', 'Mapbox', 'CSS'],
-//     images: [
-//   '/projects/ecommerce-1.png',
-//   '/projects/ecommerce-2.png',
-//   '/projects/ecommerce-3.png',
-// ],
-//   },
 //   {
 //     title: 'Portfolio CMS',
 //     description: 'Content management system for portfolios with drag-and-drop builder and custom themes.',
@@ -250,18 +250,13 @@ const Projects = () => {
     const cards = gsap.utils.toArray<HTMLElement>('.project-card', track);
     if (cards.length < 2) return;
 
-    const slotWidth = () => cards[0].offsetWidth + 24;
+    const slotWidth = cards[0].offsetWidth + 24;
+    const distance = track.scrollWidth - track.clientWidth;
+    if (distance <= 0) return;
 
     const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
-    cards.forEach((card, i) => {
-      const exiting = i === 0;
-      tl.to(card, {
-        x: -slotWidth(),
-        scale: exiting ? 0.94 : 1,
-        opacity: exiting ? 0.25 : 1,
-        duration: 1,
-      }, i * 0.07);
-    });
+    tl.to(track, { x: -distance, duration: 1 }, 0);
+    tl.to(cards[0], { scale: 0.94, opacity: 0.25, duration: 1 }, 0);
 
     const MIN_VIEWPORT_GAP = 48;
 
@@ -291,7 +286,7 @@ const Projects = () => {
     const trigger = ScrollTrigger.create({
       trigger: section,
       start: getStart,
-      end: '+=1100',
+      end: `+=${Math.max(1100, Math.ceil(distance / slotWidth) * 1100)}`,
       pin: true,
       scrub: 1,
       anticipatePin: 1,
@@ -304,7 +299,8 @@ const Projects = () => {
     return () => {
       window.removeEventListener('load', refreshOnLoad);
       trigger.kill();
-      gsap.set(cards, { clearProps: 'all' });
+      gsap.set(track, { clearProps: 'x' });
+      gsap.set(cards[0], { clearProps: 'scale,opacity' });
     };
   }, [animEnabled]);
 
